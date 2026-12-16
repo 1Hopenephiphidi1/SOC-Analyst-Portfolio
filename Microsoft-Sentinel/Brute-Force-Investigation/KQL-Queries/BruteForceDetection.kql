@@ -1,0 +1,16 @@
+// Project 01: Brute-Force Detection
+// Test: 25 simulated failed authentication attempts
+// Threshold: 20 failures per account/IP in a 10-minute bin
+// Data source: Synthetic KQL-generated events
+
+range Attempt from 1 to 25 step 1
+| extend
+    TimeGenerated = datetime(2026-12-16 09:00:00) + (Attempt * 10s),
+    UserPrincipalName = "mary.jones@contoso.com",
+    IPAddress = "192.0.2.50",
+    ResultType = "50126"
+| where ResultType != "0"
+| summarize FailedAttempts = count()
+    by UserPrincipalName, IPAddress, bin(TimeGenerated, 10m)
+| where FailedAttempts >= 20
+| sort by FailedAttempts desc
